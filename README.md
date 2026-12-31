@@ -8,3 +8,4 @@ While I continue improving my programming skills, especially in Python and softw
 
 My goal is to grow as a penetration tester and security professional by continuously learning, practicing, and developing both technical and analytical skills. I believe that curiosity, persistence, and a mindset of continuous improvement are essential qualities in cybersecurity.
 
+ 
