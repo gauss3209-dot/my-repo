@@ -1,0 +1,245 @@
+**SSH Complete Practical Guide**  
+**Server = Kali Linux | Client = Linux Mint**
+
+---
+
+### Lab Setup
+
+- **Kali** → SSH Server
+- **Mint** → SSH Client
+
+Dono machines same network mein honi chahiye (Bridged / Host-Only).
+
+Pehle dono ka IP nikaal lo:
+
+**Kali mein:**
+```bash
+ip a
+```
+
+**Mint mein:**
+```bash
+ip a
+```
+
+Example (aapke hisaab se badal lena):
+- Kali IP → `192.168.29.194`
+- Mint IP → `192.168.29.7`
+
+---
+
+### Step 1: Kali pe SSH Server Install & Start Karo
+
+Kali mein terminal kholo:
+
+```bash
+sudo apt update
+sudo apt install openssh-server -y
+```
+
+Service start karo:
+```bash
+sudo systemctl start ssh
+sudo systemctl enable ssh
+```
+
+Status check karo:
+```bash
+sudo systemctl status ssh
+```
+
+`active (running)` dikhna chahiye.
+
+---
+
+### Step 2: Firewall Allow Karo (Agar chalu ho)
+
+```bash
+sudo ufw allow 22
+sudo ufw status
+```
+
+---
+
+### Step 3: Mint se Password se Login Try Karo
+
+**Mint** ke terminal mein:
+
+```bash
+ssh kali@192.168.29.194
+```
+
+- Pehli baar fingerprint puchega → `yes` type karo
+- Kali ka password daalo
+
+Login ho gaya to success.
+
+Nikalne ke liye:
+```bash
+exit
+```
+
+---
+
+### Step 4: Key-Based Authentication Setup
+
+#### 4.1 Key Generate Karo (Mint pe - Client)
+
+Mint ke terminal mein:
+
+```bash
+ssh-keygen -t ed25519
+```
+
+Bas Enter-Enter dabate jao (passphrase optional hai).
+
+Check karo keys ban gayi ya nahi:
+```bash
+ls -la ~/.ssh/
+```
+
+Aapko dikhega:
+- `id_ed25519` → Private Key
+- `id_ed25519.pub` → Public Key
+
+---
+
+#### 4.2 Public Key Kali pe Copy Karo
+
+**Sabse Aasan Tarika:**
+
+Mint mein:
+```bash
+ssh-copy-id kali@192.168.29.194
+```
+
+Kali ka password maangega → daal do.
+
+---
+
+**Manual Tarika (agar upar wala kaam na kare):**
+
+1. Mint pe public key dekho:
+```bash
+cat ~/.ssh/id_ed25519.pub
+```
+
+2. Poori line copy karo.
+
+3. Kali pe jao aur yeh commands chalao:
+```bash
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+nano ~/.ssh/authorized_keys
+```
+
+4. Public key paste karke save karo (`Ctrl + O` → Enter → `Ctrl + X`)
+
+5. Permission do:
+```bash
+chmod 600 ~/.ssh/authorized_keys
+```
+
+---
+
+### Step 5: Password Ke Bina Login Test Karo
+
+Ab **Mint** se:
+
+```bash
+ssh kali@192.168.29.194
+```
+
+Ab password nahi maangna chahiye. Seedha login ho jana chahiye.
+
+---
+
+### Step 6: SCP Practice (File Transfer)
+
+#### Mint se Kali pe file bhejo:
+
+```bash
+echo "Hello from Mint" > mint.txt
+scp mint.txt kali@192.168.29.194:/home/kali/
+```
+
+#### Folder bhejo:
+```bash
+scp -r myfolder/ kali@192.168.29.194:/home/kali/
+```
+
+#### Kali se Mint pe file lao:
+```bash
+scp kali@192.168.29.194:/home/kali/mint.txt .
+```
+
+---
+
+### Step 7: Important Files Check Karo
+
+**Mint pe (Client):**
+```bash
+ls -la ~/.ssh/
+cat ~/.ssh/id_ed25519.pub
+cat ~/.ssh/known_hosts
+```
+
+**Kali pe (Server):**
+```bash
+ls -la ~/.ssh/
+cat ~/.ssh/authorized_keys
+```
+
+---
+
+### Step 8: Extra Practice (Optional)
+
+**Port change karke try karo (Kali pe):**
+
+```bash
+sudo nano /etc/ssh/sshd_config
+```
+
+`Port 22` ko `Port 2222` kar do → Save
+
+```bash
+sudo systemctl restart ssh
+```
+
+Ab Mint se:
+```bash
+ssh -p 2222 kali@192.168.29.194
+```
+
+---
+
+### Quick Commands Summary
+
+| Kaam                          | Command                                      |
+|-------------------------------|----------------------------------------------|
+| SSH Server Start (Kali)       | `sudo systemctl start ssh`                   |
+| Key Generate (Mint)           | `ssh-keygen -t ed25519`                      |
+| Public Key Copy               | `ssh-copy-id kali@IP`                        |
+| Login                         | `ssh kali@IP`                                |
+| File Transfer                 | `scp file kali@IP:/path/`                    |
+| Folder Transfer               | `scp -r folder/ kali@IP:/path/`              |
+| Different Port                | `ssh -p 2222 kali@IP`                        |
+
+---
+
+### Practice Order (Follow Exactly)
+
+1. Dono machines ka IP check karo
+2. Kali pe SSH server install + start karo
+3. Mint se password se login try karo
+4. Mint pe key generate karo
+5. `ssh-copy-id` se key Kali pe bhejo
+6. Password ke bina login test karo
+7. SCP se file transfer practice karo
+
+
+
+Ab VirtualBox khol ke Step 1 se start karo.  
+Kisi bhi step pe atak gaye to us step ka number bata dena, main usi ko detail mein samjhaunga.
+ ̶ ̶ ̶ ̶ ̶ ̶
+This is ransomeware simulation ? Or gernal CTF pentesting ?
