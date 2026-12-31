@@ -235,7 +235,7 @@ ssh -p 2222 kali@192.168.29.194
 4. Mint pe key generate karo
 5. `ssh-copy-id` se key Kali pe bhejo
 6. Password ke bina login test karo
-7. SCP se file transfer practice karo
+7. SCP se file transfer practice karo 
 
 
 
